@@ -186,6 +186,17 @@ class Elliptec():
 
         counts = int(round(target * self.pulses / 360.0))
         return self._move(f'ma{counts & 0xFFFFFFFF:08X}')
+    
+    def set_power(self, value=1.0, speed=None):
+        '''
+        Set the relative transmitted power, 0 to 1, by turning the mount to
+        angle = arccos(power^(1/4)).  1 gives 0 deg, 0 gives 90 deg.
+        '''
+        value = float(value)
+        if not (0.0 <= value <= 1.0):
+            print('Elliptec: power must be 0 to 1, clipping')
+            value = min(max(value, 0.0), 1.0)
+        return self.set_angle(math.degrees(math.acos(value ** 0.25)))
 
     def set_shift(self, value=0.0, speed=None):
         ''' move by a relative amount, deg (negative turns the other way) '''
